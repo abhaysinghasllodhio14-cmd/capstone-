@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HireReady — AI Interview Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ===================== SIDEBAR / STEPPER ===================== -->
+  <aside class="stepper" aria-label="Interview prep progress">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div class="brand-text">
+        <span class="brand-name">HireReady</span>
+        <span class="brand-tagline">AI interview console</span>
+      </div>
+    </div>
+
+    <ol class="steps" id="stepperList">
+      <li class="step is-active" data-step="1">
+        <span class="step-num">01</span>
+        <span class="step-label">Upload</span>
+      </li>
+      <li class="step" data-step="2">
+        <span class="step-num">02</span>
+        <span class="step-label">Analysis</span>
+      </li>
+      <li class="step" data-step="3">
+        <span class="step-num">03</span>
+        <span class="step-label">Interview</span>
+      </li>
+      <li class="step" data-step="4">
+        <span class="step-num">04</span>
+        <span class="step-label">Report</span>
+      </li>
+    </ol>
+
+    <div class="stepper-footer">
+      <label for="apiBaseInput">Backend URL</label>
+<input id="apiBaseInput" type="text" value="" spellcheck="false" />
+<p class="hint">Change this if your FastAPI server runs elsewhere.</p>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="content">
+
+    <!-- ---------- SCREEN 1: UPLOAD ---------- -->
+    <section id="screen-upload" class="screen is-active">
+      <header class="screen-header">
+        <p class="eyebrow">Step 01</p>
+        <h1>Drop in your resume. Tell us the role.</h1>
+        <p class="lede">
+          We read your resume, ground every question and score in what's actually
+          on the page, and tell you exactly where you're ready and where you're not.
+        </p>
+      </header>
+
+      <form id="uploadForm" class="card form-card">
+        <div class="field-group">
+          <label for="resumeFile">Resume file</label>
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="resumeFile" accept=".pdf,.docx,.txt" hidden />
+            <p class="dropzone-title">Click to choose a file</p>
+            <p class="dropzone-sub">PDF, DOCX, or TXT — text-based, not scanned images</p>
+            <p class="dropzone-filename" id="dropzoneFilename"></p>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="targetRole">Target role</label>
+            <input
+              id="targetRole"
+              type="text"
+              placeholder="e.g. Backend Developer, Data Analyst"
+              required
+            />
+          </div>
+          <div class="field-group">
+            <label for="experienceLevel">Experience level</label>
+            <select id="experienceLevel">
+              <option value="fresher">Fresher / Campus placement</option>
+              <option value="junior">Junior (0–2 yrs)</option>
+              <option value="mid">Mid-level (2–5 yrs)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Focus areas</label>
+          <div class="chip-toggle-group" id="focusAreaGroup">
+            <button type="button" class="chip-toggle is-on" data-value="technical">Technical</button>
+            <button type="button" class="chip-toggle is-on" data-value="project">Project-based</button>
+            <button type="button" class="chip-toggle is-on" data-value="behavioral">Behavioral</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="numQuestions">Number of questions: <span id="numQuestionsValue">6</span></label>
+          <input id="numQuestions" type="range" min="3" max="12" value="6" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          Analyze my resume
+        </button>
+      </form>
+    </section>
+
+    <!-- ---------- SCREEN 2: ANALYSIS ---------- -->
+    <section id="screen-analysis" class="screen">
+      <header class="screen-header">
+        <p class="eyebrow">Step 02</p>
+        <h1>Here's how your resume reads.</h1>
+        <p class="lede">An honest take before you walk into the room — not flattery.</p>
+      </header>
+
+      <div class="card" id="analysisCard">
+        <!-- populated by app.js -->
+      </div>
+
+      <button id="toInterviewBtn" class="btn btn-primary">
+        Generate my mock interview →
+      </button>
+    </section>
+
+    <!-- ---------- SCREEN 3: INTERVIEW ---------- -->
+    <section id="screen-interview" class="screen">
+      <header class="screen-header">
+        <p class="eyebrow">Step 03</p>
+        <h1>Mock interview</h1>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <p class="lede" id="progressLabel">Question 1 of 6</p>
+      </header>
+
+      <div class="card question-card">
+        <div class="question-meta">
+          <span class="category-badge" id="categoryBadge">technical</span>
+          <span class="why-asked" id="whyAsked"></span>
+        </div>
+        <p class="question-text" id="questionText"></p>
+
+        <textarea
+          id="answerInput"
+          rows="6"
+          placeholder="Type your answer like you'd say it out loud..."
+        ></textarea>
+
+        <div class="question-actions">
+          <button id="submitAnswerBtn" class="btn btn-primary">Submit answer</button>
+          <button id="skipQuestionBtn" class="btn btn-ghost">Skip question</button>
+        </div>
+
+        <div class="feedback-panel" id="feedbackPanel" hidden>
+          <div class="feedback-score">
+            <span class="score-number" id="feedbackScore">–</span>
+            <span class="score-out-of">/10</span>
+            <span class="score-verdict" id="feedbackVerdict"></span>
+          </div>
+          <div class="feedback-columns">
+            <div>
+              <h3>What worked</h3>
+              <ul id="whatWorkedList"></ul>
+            </div>
+            <div>
+              <h3>What to improve</h3>
+              <ul id="whatImproveList"></ul>
+            </div>
+          </div>
+          <div class="model-answer">
+            <h3>How a strong answer might open</h3>
+            <p id="modelAnswerSnippet"></p>
+          </div>
+          <button id="nextQuestionBtn" class="btn btn-primary btn-block">
+            Next question →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- SCREEN 4: REPORT ---------- -->
+    <section id="screen-report" class="screen">
+      <header class="screen-header">
+        <p class="eyebrow">Step 04</p>
+        <h1>Your readiness report</h1>
+        <p class="lede" id="reportHeadline"></p>
+      </header>
+
+      <div class="card report-top">
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 200 200" class="gauge" id="gaugeSvg">
+            <defs>
+              <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#3654FF" />
+                <stop offset="100%" stop-color="#FF6B4A" />
+              </linearGradient>
+            </defs>
+            <circle class="gauge-track" cx="100" cy="100" r="86" />
+            <circle class="gauge-value" id="gaugeValueCircle" cx="100" cy="100" r="86" />
+          </svg>
+          <div class="gauge-center">
+            <span class="gauge-number" id="gaugeNumber">0</span>
+            <span class="gauge-suffix">/ 100</span>
+          </div>
+        </div>
+
+        <div class="report-columns">
+          <div>
+            <h3>Top strengths</h3>
+            <ul id="topStrengthsList"></ul>
+          </div>
+          <div>
+            <h3>Priority improvements</h3>
+            <ul id="priorityImprovementsList"></ul>
+          </div>
+          <div>
+            <h3>Next steps</h3>
+            <ul id="nextStepsList"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Question-by-question breakdown</h3>
+        <div id="breakdownList" class="breakdown-list"></div>
+      </div>
+
+      <button id="restartBtn" class="btn btn-primary">Start a new mock interview</button>
+    </section>
+
+  </main>
+</div>
+
+<div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite">
+  <div class="spinner" aria-hidden="true"></div>
+  <p id="loadingText">Working...</p>
+</div>
+
+<div id="toast" class="toast" role="alert" aria-live="assertive"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
